@@ -29,19 +29,26 @@ jobs:
           python scripts/test_transfer.py
       - uses: docker/setup-buildx-action@v3
       - name: Export fresh browser evidence
+        shell: bash
         run: |
+          set -o pipefail
+          mkdir -p outputs/build-logs
           run="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
-          docker buildx build --platform linux/amd64 --target evidence             --build-arg PREFLIGHT_RUN="$run" --output type=local,dest=outputs/evidence .
+          docker buildx build --platform linux/amd64 --target evidence --progress plain \
+            --build-arg PREFLIGHT_RUN="$run" --output type=local,dest=outputs/evidence . \
+            2>&1 | tee outputs/build-logs/browser-evidence-build.log
           cat outputs/evidence/result.json
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && hashFiles('outputs/build-logs/browser-evidence-build.log') != ''
         with:
           name: rawlusti-preflight-${{ github.run_attempt }}
           path: |
+            outputs/build-logs/browser-evidence-build.log
             outputs/evidence/status
             outputs/evidence/result.json
             outputs/evidence/*-diff.json
             outputs/evidence/*-browser.json
+          if-no-files-found: error
           retention-days: 7
       - name: Build and smoke-test validated runtime
         run: |
