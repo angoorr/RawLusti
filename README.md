@@ -6,7 +6,7 @@ The source ZIP preserves the supplied workflow and local custom node byte for by
 ## Build and deploy
 
 1. Extract the ZIP into a private GitHub repository root. Include .github, .gitattributes and .dockerignore. Push the project and wait for the initial Linux validation.
-2. Check the rawlusti-preflight artifact and the **Build and smoke-test validated runtime** step. The validation builds the runtime, launches an isolated CPU browser stage and blocks release if a mandatory check fails. The browser fixtures never enter production.
+2. Check the rawlusti-preflight artifact and the **Build and smoke-test validated runtime** step. The validation builds the runtime, launches an isolated CPU browser stage and blocks release if a mandatory check fails. The browser fixtures never enter production. If the runtime build fails before the browser starts, the Actions artifact still contains the plain Buildx log.
 3. Manually run the workflow with publish_candidate checked. Copy the immutable GHCR image digest from the job summary. For a private image, supply RunPod a registry-pull credential.
 4. Enter the settings in RUNPOD_SETTINGS.md. Open ports 8188 and 8888. Click the blue ComfyUI link, then open Original. Wait for TEMPLATE READY before queueing. The first GPU test should use the saved default path. Test the optional face, hand and prompt routes individually on the intended GPU.
 

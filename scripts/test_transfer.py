@@ -18,6 +18,8 @@ class Transfers(unittest.IsolatedAsyncioTestCase):
         self.raw=struct.pack('<Q',len(header))+header+bytes(200000)
         self.log=[]
         self.actions=[]
+        self.slow_fixture_active=False
+        self.staged_prefix=None
         async def serve(req):
             start,end=map(int,req.headers['Range'][6:].split('-'))
             self.log.append((req.path,start,end))
@@ -27,13 +29,18 @@ class Transfers(unittest.IsolatedAsyncioTestCase):
             headers={'Content-Range':f'bytes {start}-{end}/{len(self.raw)}'}
             if mode=='changed':data=b'x'*len(data)
             if mode=='wrong':headers['Content-Range']='bytes 0-1/2'
+            if self.slow_fixture_active and req.path=='/b' and end>start:
+                (piece,) = self.stage.glob('*/piece-0')
+                self.staged_prefix=piece.read_bytes()
             if mode=='below50':
+                self.slow_fixture_active=True
                 r=web.StreamResponse(status=206,headers=headers)
                 await r.prepare(req)
                 try:
-                    for offset in range(0,len(data),40_000):
+                    for offset in range(0,len(data)//2,40_000):
                         await r.write(data[offset:offset+40_000])
-                        await asyncio.sleep(.01)
+                        await asyncio.sleep(.02)
+                    await asyncio.sleep(1)
                 except ConnectionError:
                     pass
                 return r
@@ -142,13 +149,15 @@ class Transfers(unittest.IsolatedAsyncioTestCase):
         self.asset.update(bytes=len(self.raw), sha256=hashlib.sha256(self.raw).hexdigest())
         self.actions = ['below50']
         out = io.StringIO()
-        with patch.object(m,'WINDOW',.09),patch.object(m,'RATE',50_000_000),contextlib.redirect_stdout(out):
+        with patch.object(m,'WINDOW',.25),patch.object(m,'RATE',50_000_000),contextlib.redirect_stdout(out):
             await self.run_transfer()
         requests = [(path,start,end) for path,start,end in self.log if end > start]
         self.assertEqual([entry[0] for entry in requests], ['/a','/b'])
         self.assertEqual(requests[0][1], 0)
-        self.assertGreaterEqual(requests[1][1], 240_000)
-        self.assertEqual(requests[1][1] % 40_000, 0)
+        resumed_at=requests[1][1]
+        self.assertGreater(resumed_at,0)
+        self.assertLess(resumed_at,len(self.raw))
+        self.assertEqual(self.staged_prefix,self.raw[:resumed_at])
         self.assertIn(f"reconnect at {requests[1][1]}", out.getvalue())
         self.assertIn("below 50.0 MB/s minimum", out.getvalue())
         self.assertEqual(self.dest.read_bytes(),self.raw)

@@ -34,9 +34,9 @@ RUN --mount=type=bind,source=scripts/install_packs.py,target=/tmp/install_packs.
     --mount=type=bind,source=manifest/packs.json,target=/tmp/packs.json \
     python /tmp/install_packs.py \
     && pip install --no-compile -c /tmp/cuda-constraints -r /tmp/impact-requirements.txt setuptools wheel \
-    && SAM2_BUILD_CUDA=0 SAM2_BUILD_ALLOW_ERRORS=0 pip install --no-compile --no-build-isolation -c /tmp/cuda-constraints 'sam2 @ git+https://github.com/facebookresearch/sam2@2b90b9f5ceec907a1c18123530e92e794ad901a4' \
+    && SAM2_BUILD_CUDA=0 SAM2_BUILD_ALLOW_ERRORS=0 pip install --no-compile --no-build-isolation -c /tmp/cuda-constraints 'sam-2 @ git+https://github.com/facebookresearch/sam2@2b90b9f5ceec907a1c18123530e92e794ad901a4' \
     && pip check \
-    && python -c 'import cv2, numpy, ultralytics, segment_anything, sam2, piexif; from importlib.metadata import packages_distributions; assert packages_distributions()["cv2"] == ["opencv-python"]; assert cv2.dilate(numpy.ones((3,3),dtype=numpy.uint8),numpy.ones((1,1),dtype=numpy.uint8)).sum()==9'
+    && python -c 'import cv2, numpy, ultralytics, segment_anything, sam2, piexif; from importlib.metadata import version, packages_distributions; assert version("sam-2") == "1.0"; assert packages_distributions()["cv2"] == ["opencv-python"]; assert cv2.dilate(numpy.ones((3,3),dtype=numpy.uint8),numpy.ones((1,1),dtype=numpy.uint8)).sum()==9'
 RUN python3 -m venv /opt/jupyter && /opt/jupyter/bin/pip install --no-compile jupyterlab==4.6.5 jupyter-server==2.21.1 && /opt/jupyter/bin/pip check
 RUN --mount=type=bind,source=scripts/patch_frontend.py,target=/tmp/patch_frontend.py python /tmp/patch_frontend.py
 COPY --from=gateway /usr/bin/caddy /usr/local/bin/caddy
