@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1.7
 FROM scratch AS project-files
+COPY input/ /opt/ComfyUI/input/
 COPY custom_nodes/ /opt/ComfyUI/custom_nodes/
 COPY workflows/Original.json /opt/ComfyUI/user/default/workflows/Original.json
 COPY manifest/ /usr/local/share/runpod/
@@ -8,9 +9,13 @@ COPY scripts/jupyter_entry.py /opt/jupyter/lib/python3.12/site-packages/jupyter_
 
 FROM caddy:2.10.2-alpine@sha256:d8c17a862962def15cde69863a3a463f25a2664942eafd7bdbf050e9c3116b83 AS gateway
 FROM nvidia/cuda:13.0.3-base-ubuntu24.04@sha256:97d085a7423ee18ec483a2878b9be2c976dc4ba908aef96518beb00e1899dcc4 AS system
-ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONUTF8=1 PIP_NO_CACHE_DIR=1 \
     PATH=/opt/venv/bin:$PATH COMFYUI_ROOT=/opt/ComfyUI YOLO_AUTOINSTALL=false
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv python3-dev gcc g++ libgomp1 libgl1 libglib2.0-0 libsndfile1 libsm6 libxext6 libxrender1 && rm -rf /var/lib/apt/lists/*
+FROM system AS llama
+RUN --mount=type=bind,source=scripts/install_llama.py,target=/tmp/install_llama.py \
+    --mount=type=bind,source=manifest/llama-release.json,target=/tmp/llama-release.json \
+    python3 /tmp/install_llama.py
 FROM system AS wheels
 RUN --mount=type=bind,source=scripts/split_runtime.py,target=/tmp/split_runtime.py \
     python3 -m venv /opt/venv && pip install --no-compile --index-url https://download.pytorch.org/whl/cu130 'torch==2.9.1' 'torchvision==0.24.1' 'torchaudio==2.9.1' \
@@ -27,18 +32,22 @@ RUN --mount=type=bind,from=wheels,source=/runtime.SHA256,target=/tmp/runtime.SHA
 WORKDIR /opt/ComfyUI
 RUN git init -q && git fetch --depth=1 https://github.com/Comfy-Org/ComfyUI.git 914894e84ba3cf23011d29307f9b5b9c28f9768b \
     && git checkout --detach FETCH_HEAD && rm -rf .git \
-    && printf 'torch==2.9.1\ntorchvision==0.24.1\ntorchaudio==2.9.1\n' >/tmp/cuda-constraints \
+    && printf 'torch==2.9.1\ntorchvision==0.24.1\ntorchaudio==2.9.1\ntransformers==4.57.6\nhuggingface-hub==0.36.2\ntokenizers==0.22.2\nopencv-python-headless<0\nopencv-contrib-python<0\nopencv-contrib-python-headless<0\n' >/tmp/cuda-constraints \
     && pip install --no-compile -c /tmp/cuda-constraints -r requirements.txt && pip check \
     && python -c 'import torch, torchvision, spandrel, transformers, PIL, safetensors; assert torch.version.cuda == "13.0"'
 RUN --mount=type=bind,source=scripts/install_packs.py,target=/tmp/install_packs.py \
+    --mount=type=bind,source=scripts/pack_archives.py,target=/tmp/pack_archives.py \
     --mount=type=bind,source=manifest/packs.json,target=/tmp/packs.json \
     python /tmp/install_packs.py \
-    && pip install --no-compile -c /tmp/cuda-constraints -r /tmp/impact-requirements.txt setuptools wheel \
+    && pip install --no-compile -c /tmp/cuda-constraints -r requirements.txt -r /tmp/impact-requirements.txt setuptools wheel \
     && SAM2_BUILD_CUDA=0 SAM2_BUILD_ALLOW_ERRORS=0 pip install --no-compile --no-build-isolation -c /tmp/cuda-constraints 'sam-2 @ git+https://github.com/facebookresearch/sam2@2b90b9f5ceec907a1c18123530e92e794ad901a4' \
     && pip check \
     && python -c 'import cv2, numpy, ultralytics, segment_anything, sam2, piexif; from importlib.metadata import version, packages_distributions; assert version("sam-2") == "1.0"; assert packages_distributions()["cv2"] == ["opencv-python"]; assert cv2.dilate(numpy.ones((3,3),dtype=numpy.uint8),numpy.ones((1,1),dtype=numpy.uint8)).sum()==9'
 RUN python3 -m venv /opt/jupyter && /opt/jupyter/bin/pip install --no-compile jupyterlab==4.6.5 jupyter-server==2.21.1 && /opt/jupyter/bin/pip check
 RUN --mount=type=bind,source=scripts/patch_frontend.py,target=/tmp/patch_frontend.py python /tmp/patch_frontend.py
+COPY --from=llama /opt/llama /opt/llama
+ENV PATH=/opt/llama/bin:$PATH
+RUN llama-server --version
 COPY --from=gateway /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=project-files / /
 EXPOSE 8188 8888

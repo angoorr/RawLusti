@@ -16,5 +16,32 @@
     "version": "1.3.5",
     "url": "https://cdn.comfy.org/drltdata/comfyui-impact-subpack/1.3.5/node.zip",
     "sha256": "c5ce17312ed348d4cd4a250ef2e158d330220f12ed278a861b0596a5714a14fa"
+  },
+  {
+    "name": "ComfyUI-Prompt-Manager",
+    "repository": "FranckyB/ComfyUI-Prompt-Manager",
+    "commit": "68ab6683730faec2b1a8c66819e7a9fdb64baed1",
+    "url": "https://codeload.github.com/FranckyB/ComfyUI-Prompt-Manager/zip/68ab6683730faec2b1a8c66819e7a9fdb64baed1",
+    "sha256": "4dc023a462b5506c1068278889f2d92b2a542f6df9266b1627c3af658e855a15",
+    "version": "3.0.0",
+    "strip_root": true
+  },
+  {
+    "name": "ComfyUI-Pixaroma",
+    "repository": "pixaroma/ComfyUI-Pixaroma",
+    "commit": "c803dcd3a391753b438d99176c0c16272e459f44",
+    "url": "https://codeload.github.com/pixaroma/ComfyUI-Pixaroma/zip/c803dcd3a391753b438d99176c0c16272e459f44",
+    "sha256": "fedd5801739f18cc4e3762a45e05dd739e28d8c27d4ba05450ab0d536bca1631",
+    "version": "1.4.282",
+    "strip_root": true
+  },
+  {
+    "name": "comfyui-diffusion-model-loader-with-name",
+    "repository": "suito-venus/comfyui-diffusion-model-loader-with-name",
+    "commit": "5beeedf40231add4a7146a9435405f8be7a85010",
+    "url": "https://codeload.github.com/suito-venus/comfyui-diffusion-model-loader-with-name/zip/5beeedf40231add4a7146a9435405f8be7a85010",
+    "sha256": "1ed5250c446902a46713f962893fca5418627f59bde3e2c7b5944bd721850974",
+    "version": null,
+    "strip_root": true
   }
 ]

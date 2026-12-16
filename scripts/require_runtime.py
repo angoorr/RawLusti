@@ -10,6 +10,8 @@ assert not Path("/evidence").exists()
 assert not list(Path("/opt/ComfyUI/models").rglob("*.safetensors"))
 assert not list(Path("/opt/ComfyUI/models").rglob("*.pth"))
 assert not list(Path("/opt/ComfyUI/models").rglob("*.pt"))
+assert not list(Path("/opt/ComfyUI/models").rglob("*.gguf"))
+subprocess.run(["llama-server", "--version"], check=True)
 subprocess.run([sys.executable,"-m","pip","check"],check=True)
 import torch, spandrel
 assert torch.version.cuda=="13.0"

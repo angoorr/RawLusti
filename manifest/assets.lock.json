@@ -133,5 +133,36 @@
     ],
     "required": true,
     "range_check": "verified_byte_1"
+  },
+  {
+    "id": "prompt_model",
+    "nodes": [
+      245
+    ],
+    "destination": "gguf/Qwen3.6-27B-Q4_K_M.gguf",
+    "bytes": 19403677888,
+    "sha256": "955aaaaf20d2f7577c73a180da37f48cdba3fb1de1419f42d682bd613d137aad",
+    "urls": [
+      "https://huggingface.co/ggml-org/Qwen3.6-27B-GGUF/resolve/2a220fd65bf206d69f087f315309b5e031892227/Qwen3.6-27B-Q4_K_M.gguf"
+    ],
+    "required": true,
+    "range_check": "verified_byte_1",
+    "identity_source": "https://huggingface.co/ggml-org/Qwen3.6-27B-GGUF/blob/2a220fd65bf206d69f087f315309b5e031892227/Qwen3.6-27B-Q4_K_M.gguf"
+  },
+  {
+    "id": "prompt_projector",
+    "nodes": [
+      311,
+      312
+    ],
+    "destination": "gguf/mmproj-Qwen3.6-27B-BF16.gguf",
+    "bytes": 931145984,
+    "sha256": "65582658c19c23ce991818985ecddf3a403fd31c9307b229c9ea0da4cb78d260",
+    "urls": [
+      "https://huggingface.co/ggml-org/Qwen3.6-27B-GGUF/resolve/2a220fd65bf206d69f087f315309b5e031892227/mmproj-Qwen3.6-27B-BF16.gguf"
+    ],
+    "required": true,
+    "range_check": "verified_byte_1",
+    "identity_source": "https://huggingface.co/ggml-org/Qwen3.6-27B-GGUF/blob/2a220fd65bf206d69f087f315309b5e031892227/mmproj-Qwen3.6-27B-BF16.gguf"
   }
 ]

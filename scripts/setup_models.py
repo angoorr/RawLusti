@@ -203,7 +203,12 @@ def verify(path,a,digest=None):
         with path.open('rb') as f:
             digest = hashlib.file_digest(f,'sha256').hexdigest()
     if digest != a['sha256']:return False
-    if not a['destination'].lower().endswith('.safetensors'):return True
+    extension = Path(a['destination']).suffix.lower()
+    if extension == '.gguf':
+        with path.open('rb') as stream:
+            return stream.read(4) == b'GGUF'
+    if extension != '.safetensors':
+        return True
     from safetensors import safe_open
     with safe_open(str(path),framework='np') as f:return bool(f.keys())
 

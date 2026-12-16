@@ -182,6 +182,15 @@ class Transfers(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.dest.read_bytes(),self.raw)
     def test_boundaries(self):
         self.assertEqual([m.pieces(n) for n in [1,400000000,400000001,1000000000,1000000001,8000000000,8000000001]],[1,1,2,2,3,3,4])
+    def test_director_gguf_magic_and_identity(self):
+        candidate = self.stage / "director.gguf"
+        candidate.parent.mkdir(parents=True, exist_ok=True)
+        for raw, accepted in ((b"GGUFfixture", True), (b"HTMLfixture", False)):
+            candidate.write_bytes(raw)
+            asset = {"destination": "gguf/director.gguf", "bytes": len(raw),
+                     "sha256": hashlib.sha256(raw).hexdigest()}
+            self.assertEqual(m.verify(candidate, asset), accepted)
+
     async def test_character(self):
         from unittest.mock import MagicMock,AsyncMock
         fake=MagicMock()

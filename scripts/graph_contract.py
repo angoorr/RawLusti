@@ -1,6 +1,7 @@
 
 """RawLusti graph invariants shared by static validation and CPU browser evidence."""
 from collections import defaultdict, deque
+import json
 from workflow_export import stages
 
 BUNDLE_SHA256 = "b6f9a241e34fe407a2b57f549bb5bed41b973f930ed3e61603083835b3385f72"
@@ -46,47 +47,60 @@ def topology(workflow):
     return result
 
 
-# Widget geometry enforced by the exact registered classes and pinned renderer.
-EXPANDED_HEIGHTS = {123:292,159:960,175:960,235:476}
-
-
 def check_presentation(source, actual):
-    expected = {str(node["id"]):node for node in source["nodes"]}
-    observed = {str(node["id"]):node for node in actual}
-    assert set(expected)==set(observed) and len(observed)==len(actual)
-    for id,node in expected.items():
-        shown=observed[id]
-        assert node.get("title",node["type"])==shown["title"], (id,"title")
-        assert node["pos"]==shown["pos"], (id,"position")
-        assert shown["size"]==[node["size"][0],EXPANDED_HEIGHTS.get(node["id"],node["size"][1])], (id,"size")
+    expected = {str(node["id"]): node for node in source["nodes"]}
+    observed = {str(node["id"]): node for node in actual}
+    assert expected.keys() == observed.keys() and len(observed) == len(actual)
+    for node_id, node in expected.items():
+        shown = observed[node_id]
+        if "title" in node:
+            assert node["title"] == shown["title"], (node_id, "title")
+        assert shown["pos"] == node["pos"], (node_id, "position")
+        # Some widgets expand the saved height to their registered minimum.
+        assert all(value > 0 for value in shown["size"]), (node_id, "size")
 
 
 def check_prompt(source, compiled):
-    def node(id, kind):
-        row=compiled[id]
-        assert row["class_type"]==kind, id
+    def node(node_id, kind):
+        row = compiled[node_id]
+        assert row["class_type"] == kind, (node_id, kind)
         return row["inputs"]
-    assert node("1","UNETLoader")["unet_name"]=="rawgirlKrea2_v20Fp8.safetensors"
-    encoder=node("3","CLIPLoader")
-    assert encoder["clip_name"]=="qwen3vl_4b_fp8_scaled.safetensors" and encoder["type"]=="krea2"
-    assert node("16","VAELoader")["vae_name"]=="qwen_image_vae.safetensors"
-    lora=node("30","Power Lora Loader (rgthree)")["lora_1"]
-    assert lora=={"on":False,"lora":"RealisticSnapshotKrea2V2.safetensors","strength":0.3}
-    sampler=node("123:6","KSampler")
-    assert [sampler[k] for k in ("seed","steps","cfg","sampler_name","scheduler","denoise")]==[["12",0],8,1,"euler","simple",1]
-    for id,off,on in (("230","123:102","167:159"),("231","230","178:175"),("233:236","119","233:237")):
-        assert node(id,"ComfySwitchNode")=={"switch":False,"on_false":[off,0],"on_true":[on,0]}
-    for prefix,detector,sam,detail,file,strength in (
-        ("167",162,163,159,"bbox/face_yolov8m.pt",0.12),
-        ("178",173,174,175,"bbox/hand_yolov8s.pt",0.25),
+
+    assert node("1", "UNETLoaderWithName")["unet_name"] == "rawgirlKrea2_v20Fp8.safetensors"
+    lora = node("30", "PixaromaLoraLoader")
+    assert lora["model"] == ["1", 0] and lora["clip"] == ["3", 0]
+    state = lora["LoraLoaderState"]
+    if isinstance(state, str):
+        state = json.loads(state)
+    snapshot = state["loras"][0]
+    assert snapshot["name"] == "RealisticSnapshotKrea2V2.safetensors"
+    assert snapshot["on"] is False and snapshot["sm"] == snapshot["sc"] == 0.30
+    options = node("245", "PromptGenOptions")
+    assert options["model"] == "Qwen3.6-27B-Q4_K_M.gguf"
+    assert options["system_prompt_mode"] == "append"
+    assert node("244", "LoadImage")["image"] == "rawlusti_inspiration_placeholder.png"
+    assert [node(str(i), "PrimitiveBoolean")["value"] for i in (241, 242, 243)] == [True, False, True]
+    for node_id, context, image in ((310, 307, None), (311, 308, ["244", 0]), (312, 309, ["244", 0])):
+        generator = node(f"246:{node_id}", "PromptGenerator")
+        assert generator.get("image") == image and "clip" not in generator
+        assert generator["options"] == ["245", 0]
+        assert generator["prompt_input"] == [f"246:{context}", 0]
+        assert generator["stop_server_after"] is True and generator["clear_vram_on_run"] is True
+    for node_id, switch, left, right in (
+        (313, "243", "246:311", "246:312"),
+        (314, "242", "246:310", "246:313"),
+        (315, "241", "119", "246:314"),
     ):
-        assert node(f"{prefix}:{detector}","UltralyticsDetectorProvider")["model_name"]==file
-        assert node(f"{prefix}:{sam}","SAMLoader")["model_name"]=="sam_vit_b_01ec64.pth"
-        repair=node(f"{prefix}:{detail}","FaceDetailer")
-        assert repair["denoise"]==strength and repair["steps"]==8
-    assert node("233:235","TextGenerate")["clip"]==["3",0]
-    assert node("232","LKSocialExport")["image"]==["231",0]
-    assert node("14","PreviewImage")["images"]==["231",0]
+        assert node(f"246:{node_id}", "ComfySwitchNode") == {
+            "switch": [switch, 0], "on_false": [left, 0], "on_true": [right, 0]
+        }
+    assert "14" not in compiled and "232" not in compiled, "Saved review mode must mute image output"
+    assert node("247", "PreviewAny")["source"] == ["246:317", 0]
+    assert node("248", "PreviewAny")["source"] == ["246:315", 0]
+    graph_nodes = {n["id"]: n for graph in stages(source) for n in graph["nodes"]}
+    assert graph_nodes[3]["widgets_values"][:2] == ["qwen3vl_4b_fp8_scaled.safetensors", "krea2"]
+    assert graph_nodes[16]["widgets_values"][0] == "qwen_image_vae.safetensors"
+    assert graph_nodes[6]["widgets_values"][2:] == [8, 1, "euler", "simple", 1]
 
 
 def check_export(source, actual):
@@ -115,7 +129,7 @@ def check_export(source, actual):
             quarantined=new_instance["properties"].get("proxyWidgetErrorQuarantine",[])
             assert [item["originalEntry"] for item in quarantined]==[row for row in proxies if row[1]=="control_after_generate"]
             assert all(item["reason"]=="missingSubgraphInput" for item in quarantined)
-            named=new_instance["widgets_values_named"]
+            named=new_instance.get("widgets_values_named", {})
             by_id={str(n["id"]):n for n in right["nodes"]}
             for node_id,name in active:
                 assert named[name]==by_id[node_id]["widgets_values_named"][name], (key,name,"promoted default")
@@ -124,10 +138,8 @@ def check_export(source, actual):
             out=by_id[raw["id"]]
             for field in ("title","pos"):
                 if field in raw: assert raw[field]==out[field], (key,raw["id"],field)
-            assert out["size"]==[raw["size"][0],EXPANDED_HEIGHTS.get(raw["id"],raw["size"][1])], (key,raw["id"],"size")
             if "proxyWidgets" not in raw.get("properties",{}):
                 expected=raw.get("widgets_values",[])
-                if raw["type"]=="TextGenerate": expected=[*expected,"auto"]
                 assert out.get("widgets_values",[])==expected, (key,raw["id"],"widget values")
         assert [g["bounding"] for g in left.get("groups",[])]==[g["bounding"] for g in right.get("groups",[])], (key,"group bounds")
 

@@ -95,7 +95,8 @@ def jupyter_command():
 
 def discovered(info, assets):
     loaders = {
-        "diffusion_models": ("UNETLoader", "unet_name"),
+        "diffusion_models": ("UNETLoaderWithName", "unet_name"),
+        "gguf": ("PromptGenOptions", "model"),
         "text_encoders": ("CLIPLoader", "clip_name"),
         "vae": ("VAELoader", "vae_name"),
         "ultralytics": ("UltralyticsDetectorProvider", "model_name"),
@@ -104,8 +105,16 @@ def discovered(info, assets):
     }
     for row in assets:
         folder, name = row["destination"].split("/", 1)
+        if row.get("id") == "prompt_projector":
+            # Prompt Manager intentionally filters projectors out of model choices.
+            if not (ROOT / "models" / row["destination"]).is_file():
+                return False
+            continue
         cls, field = loaders[folder]
-        options = info[cls]["input"]["required"][field]
+        fields = info[cls]["input"]
+        options = fields.get("required", {}).get(field) or fields.get("optional", {}).get(field)
+        if options is None:
+            return False
         if name not in (options[0] if isinstance(options[0], list) else options[1]["options"]):
             return False
     return True

@@ -23,7 +23,10 @@ READY = """() => window.app?.rootGraph === window.graph && !!window.graph
  && !!app.extensionManager?.workflow?.activeWorkflow
  && typeof app.canvas?.setGraph === 'function' && typeof app.loadGraphData === 'function'
  && !!window.LiteGraph?.registered_node_types?.LKSocialExport
- && !!window.LiteGraph?.registered_node_types?.["Power Lora Loader (rgthree)"]"""
+ && !!window.LiteGraph?.registered_node_types?.PixaromaLoraLoader
+ && !!window.LiteGraph?.registered_node_types?.UNETLoaderWithName
+ && !!window.LiteGraph?.registered_node_types?.PromptGenOptions
+ && !!window.LiteGraph?.registered_node_types?.PromptGenerator"""
 URL = "http://127.0.0.1:8188"
 source = ROOT/"user/default/workflows/Original.json"
 report = Path(sys.argv[1])
@@ -323,6 +326,11 @@ def run():
         assert read(URL+"/api/userdata/workflows%2FOriginal.json",auth)==source.read_bytes()
         assert all(n["type"] in data for n in json.loads((SHARE/"nodes.json").read_text()) if n["kind"]=="backend")
         assert discovered(data,json.loads((SHARE/"assets.lock.json").read_text()))
+        stage="Prompt Director model discovery"
+        model_choices = json.loads(read(URL+"/prompt-manager/available-models", auth))
+        assert model_choices["backend"] == "llama.cpp"
+        assert "Qwen3.6-27B-Q4_K_M.gguf" in model_choices["models"]
+        assert "mmproj-Qwen3.6-27B-BF16.gguf" not in model_choices["models"]
         stage="disposable editor profile"
         verify_editor_profile(json.loads(read(URL+"/api/settings", auth)))
         stage="editor import, export and reopen"

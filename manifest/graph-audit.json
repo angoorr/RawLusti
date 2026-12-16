@@ -1,8 +1,11 @@
 {
-  "sha256": "f93e3a4488cb34a11c1b3da5ebfee443ab0fe26dfd5a2d1e225fbcb4da37994d",
+  "sha256": "5710ceb53724b433d15e11833a8bdc7809d1df0a6d8efdd84d7a67edaee1bf5c",
   "custom_source_sha256": "7b55b6ad78268a0216f155bb23fbd9dd3d1204cec8e35bf301de34af6ff8dafe",
-  "root_nodes": 15,
+  "input_sha256": {
+    "rawlusti_inspiration_placeholder.png": "7d1cde90422494bf92cd7111f1c3e8ce39dea98447960b6b8faeb687c5701ea6"
+  },
+  "root_nodes": 25,
   "subgraphs": 4,
-  "total_nodes": 33,
-  "links": 65
+  "total_nodes": 57,
+  "links": 102
 }

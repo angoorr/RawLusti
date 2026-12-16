@@ -2,9 +2,9 @@
   {
     "graph": "root",
     "id": 1,
-    "type": "UNETLoader",
-    "provider": "comfy-core",
-    "saved_version": "0.25.0",
+    "type": "UNETLoaderWithName",
+    "provider": "comfyui-diffusion-model-loader-with-name",
+    "saved_version": null,
     "kind": "backend"
   },
   {
@@ -26,9 +26,9 @@
   {
     "graph": "root",
     "id": 30,
-    "type": "Power Lora Loader (rgthree)",
-    "provider": "rgthree-comfy",
-    "saved_version": "1.0.2605082257",
+    "type": "PixaromaLoraLoader",
+    "provider": "ComfyUI-Pixaroma",
+    "saved_version": null,
     "kind": "backend"
   },
   {
@@ -43,7 +43,7 @@
     "graph": "root",
     "id": 11,
     "type": "LKResolutionPreset",
-    "provider": "LustiNatural",
+    "provider": "ComfyUI-LustiNatural",
     "saved_version": null,
     "kind": "backend"
   },
@@ -59,7 +59,7 @@
     "graph": "root",
     "id": 123,
     "type": "1e5d92aa-b0d1-4fb1-9dd8-5a4637245f31",
-    "provider": "comfy-core",
+    "provider": "workflow",
     "saved_version": "0.27.0",
     "kind": "subgraph"
   },
@@ -67,7 +67,7 @@
     "graph": "root",
     "id": 167,
     "type": "7cd8c9a9-0fa2-45ee-9b2c-fea9d3e7192e",
-    "provider": "comfy-core",
+    "provider": "workflow",
     "saved_version": "0.27.0",
     "kind": "subgraph"
   },
@@ -83,7 +83,7 @@
     "graph": "root",
     "id": 178,
     "type": "542b5c9f-d79b-47cd-be87-b1c7d94d6f81",
-    "provider": "comfy-core",
+    "provider": "workflow",
     "saved_version": "0.27.0",
     "kind": "subgraph"
   },
@@ -107,17 +107,97 @@
     "graph": "root",
     "id": 232,
     "type": "LKSocialExport",
-    "provider": "LustiNatural",
+    "provider": "ComfyUI-LustiNatural",
     "saved_version": null,
     "kind": "backend"
   },
   {
     "graph": "root",
-    "id": 233,
-    "type": "455646ef-6856-445b-bf0f-d5fa70c01b0f",
+    "id": 240,
+    "type": "PrimitiveStringMultiline",
     "provider": "comfy-core",
-    "saved_version": "0.27.0",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 241,
+    "type": "PrimitiveBoolean",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 242,
+    "type": "PrimitiveBoolean",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 243,
+    "type": "PrimitiveBoolean",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 244,
+    "type": "LoadImage",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 245,
+    "type": "PromptGenOptions",
+    "provider": "ComfyUI-Prompt-Manager",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 246,
+    "type": "775334a0-5887-4625-abe1-484632af3d25",
+    "provider": "workflow",
+    "saved_version": null,
     "kind": "subgraph"
+  },
+  {
+    "graph": "root",
+    "id": 247,
+    "type": "PreviewAny",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 248,
+    "type": "PreviewAny",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "root",
+    "id": 249,
+    "type": "MarkdownNote",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "frontend"
+  },
+  {
+    "graph": "root",
+    "id": 250,
+    "type": "Fast Groups Muter (rgthree)",
+    "provider": "rgthree-comfy",
+    "saved_version": null,
+    "kind": "frontend"
   },
   {
     "graph": "Native Krea2 generation",
@@ -232,35 +312,147 @@
     "kind": "backend"
   },
   {
-    "graph": "Optional prompt enhancement",
-    "id": 234,
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 300,
     "type": "StringConcatenate",
     "provider": "comfy-core",
-    "saved_version": "0.27.0",
-    "kind": "backend"
-  },
-  {
-    "graph": "Optional prompt enhancement",
-    "id": 235,
-    "type": "TextGenerate",
-    "provider": "comfy-core",
-    "saved_version": "0.25.0",
-    "kind": "backend"
-  },
-  {
-    "graph": "Optional prompt enhancement",
-    "id": 237,
-    "type": "LKPromptFallback",
-    "provider": "LustiNatural",
     "saved_version": null,
     "kind": "backend"
   },
   {
-    "graph": "Optional prompt enhancement",
-    "id": 236,
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 301,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 302,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 303,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 304,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 305,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 306,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 307,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 308,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 309,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 310,
+    "type": "PromptGenerator",
+    "provider": "ComfyUI-Prompt-Manager",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 311,
+    "type": "PromptGenerator",
+    "provider": "ComfyUI-Prompt-Manager",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 312,
+    "type": "PromptGenerator",
+    "provider": "ComfyUI-Prompt-Manager",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 313,
     "type": "ComfySwitchNode",
     "provider": "comfy-core",
-    "saved_version": "0.27.0",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 314,
+    "type": "ComfySwitchNode",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 315,
+    "type": "ComfySwitchNode",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 316,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
+    "kind": "backend"
+  },
+  {
+    "graph": "Photography Prompt Director · existing Qwen + lazy modes",
+    "id": 317,
+    "type": "StringConcatenate",
+    "provider": "comfy-core",
+    "saved_version": null,
     "kind": "backend"
   }
 ]

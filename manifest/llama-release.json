@@ -1,0 +1,14 @@
+[
+  {
+    "name": "cudart-llama-b13358-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13358/cudart-llama-b13358-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "sha256": "4d64ba9de248e59c191d42167a5caafcb3b5d1c0f4c771f653781f735990e9df",
+    "bytes": 594379728
+  },
+  {
+    "name": "llama-b13358-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13358/llama-b13358-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "sha256": "e684e5ddc310cb7da81bc4bd68cd322a4cd6c128274c7abeb0bb7dc74f087ab6",
+    "bytes": 241849970
+  }
+]
